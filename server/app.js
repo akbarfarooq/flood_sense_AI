@@ -1,6 +1,5 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import express from 'express';
 import multer from 'multer';
 import { openDatabase, one } from './db.js';
@@ -11,7 +10,6 @@ import { createWorker } from './ai.js';
 import { demoUsers, seedDemo } from './demo.js';
 import { check, HttpError, maxPhotoBytes, minute, severities, textField, uuid } from './rules.js';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
 const uploader = multer({ storage: multer.memoryStorage(), limits: {
   fileSize: maxPhotoBytes, files: 1, fields: 9, fieldSize: 2048, parts: 10,
 } }).single('photo');
@@ -225,10 +223,6 @@ export async function createApp(config, { clock = () => new Date(), assess, seed
   });
 
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Page not found.')));
-  app.use('/vendor/leaflet', express.static(join(root, 'node_modules/leaflet/dist'), { index: false }));
-  app.get('/vendor/lucide.js', (_req, res) => res.sendFile(join(root, 'node_modules/lucide/dist/umd/lucide.min.js')));
-  app.get('/vendor/supabase.js', (_req, res) => res.sendFile(join(root, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js')));
-  app.use(express.static(join(root, 'web')));
   app.use((error, _req, res, next) => {
     if (res.headersSent) return next(error);
     if (error instanceof multer.MulterError) {

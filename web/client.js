@@ -1,3 +1,6 @@
+import { Aperture, Camera, HardHat, Image, LogOut, MapPin, RefreshCw, RotateCcw, ShieldCheck, Upload, UserRound, X, createIcons } from 'lucide';
+
+const icons = { Aperture, Camera, HardHat, Image, LogOut, MapPin, RefreshCw, RotateCcw, ShieldCheck, Upload, UserRound, X };
 const currency = new Intl.DateTimeFormat('en-PK', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Karachi',
 });
@@ -7,10 +10,11 @@ let authClient;
 let session;
 let toastTimer;
 let cleanup;
+const boundDialogs = new WeakSet();
 
 export const get = selector => document.querySelector(selector);
 export const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
-export const drawIcons = () => window.lucide?.createIcons();
+export const drawIcons = () => createIcons({ icons });
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, char => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]
 ));
@@ -89,7 +93,8 @@ export async function initSession() {
   state.config = await api('/api/config');
   if (state.config.demo) session = sessionStorage.getItem('floodsense-demo');
   else {
-    authClient = window.supabase.createClient(state.config.supabase_url, state.config.supabase_key);
+    const { createClient } = await import('@supabase/supabase-js');
+    authClient = createClient(state.config.supabase_url, state.config.supabase_key);
     authClient.auth.onAuthStateChange(event => {
       if (event === 'SIGNED_OUT' && state.actor) {
         state.actor = null;
@@ -147,6 +152,14 @@ export function toast(message) {
 
 export function modal(title, markup, onClose) {
   const dialog = get('#modal');
+  if (!boundDialogs.has(dialog)) {
+    dialog.addEventListener('close', event => {
+      if (event.currentTarget.open) return;
+      cleanup?.();
+      cleanup = null;
+    });
+    boundDialogs.add(dialog);
+  }
   cleanup?.();
   cleanup = onClose;
   get('#modal-content').innerHTML = `
@@ -158,11 +171,6 @@ export function modal(title, markup, onClose) {
   drawIcons();
   return dialog;
 }
-get('#modal').addEventListener('close', event => {
-  if (event.currentTarget.open) return;
-  cleanup?.();
-  cleanup = null;
-});
 
 export function showError(element, message) {
   element.textContent = message;

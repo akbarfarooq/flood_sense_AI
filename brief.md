@@ -879,7 +879,7 @@ The MVP demonstrates value if a judge can observe this complete sequence:
 
 ## 16. Implementation record
 
-The MVP uses an Express API with JavaScript, a responsive browser interface, Leaflet, and PostgreSQL. The hosted configuration uses Supabase Auth, PostgreSQL, and private Storage. The local demo uses embedded PostgreSQL and local photo storage, with illustrative map incidents and separate citizen, response-team, and admin accounts.
+The MVP uses Next.js App Router and React for the responsive frontend, Leaflet for the interactive map, and an Express API with PostgreSQL. The hosted configuration uses Supabase Auth, PostgreSQL, and private Storage. The local demo uses embedded PostgreSQL and local photo storage, with illustrative map incidents and separate citizen, response-team, and admin accounts.
 
 | Brief area | Implemented behavior |
 |---|---|
@@ -893,6 +893,6 @@ The MVP uses an Express API with JavaScript, a responsive browser interface, Lea
 ### Verification
 
 - The local API integration test covers distinct reporter counts, upload validation and retry, nearby parallel roads, ambiguous or imprecise GPS, preserved reports during an assessment outage, unauthorized access, freshness, after-photo review, resolution history, and a new episode after reopening.
-- A Chrome walkthrough with simulated camera and GPS exercised capture and retake, submission, report moderation, assignment, after-repair capture, admin approval, and the resolved map layer. Desktop and mobile map layouts were checked.
+- The Next.js production build and its three App Router pages were verified. A Chrome walkthrough against that build used simulated camera and GPS for capture and retake, submission, report moderation, assignment, after-repair capture, admin approval, and the resolved map layer. Desktop and mobile map layouts were checked.
 - The live Supabase and Gemini integrations require project credentials for verification.
 - See [setup and demo instructions](README.MD) for account provisioning and the complete local walkthrough.

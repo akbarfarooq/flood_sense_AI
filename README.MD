@@ -2,6 +2,8 @@
 
 FloodSense AI maps reported road waterlogging in Karachi. Citizens submit camera and GPS evidence. Admins moderate reports, assign incidents and check after-repair evidence submitted by response teams.
 
+The frontend uses Next.js App Router and React. Next.js serves `/`, `/reports` and `/workspace`. The same server runs the existing Express API at `/api`.
+
 ## Run locally
 
 Use Node.js 22 or newer.
@@ -29,7 +31,7 @@ Use a browser with camera and location permissions. Device capture works on loca
 2. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY`. Use the secret key on the server only. Enable email/password authentication, and set Supabase's Site URL and allowed redirect URL to `PUBLIC_ORIGIN`. [Supabase Auth](https://supabase.com/docs/guides/auth)
 3. Create a private bucket named `floodsense-evidence`, or set `SUPABASE_STORAGE_BUCKET` to your bucket name. Allow JPEG, PNG and WebP files up to 8 MB. [Supabase bucket setup](https://supabase.com/docs/guides/storage/buckets/fundamentals)
 4. Set `GEMINI_API_KEY` to enable citizen and after-repair photo assessment. The default model is `gemini-3.5-flash-lite`. The app sends a resized, metadata-stripped copy to Gemini and saves the structured assessment on the evidence record. [Gemini model](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite) · [Structured output](https://aistudio.google.com/docs/structured-output)
-5. Run `npm start`. Sign in once with each account you want to provision, then run the matching commands on the server. Further role changes are available in the admin workspace.
+5. Run `npm run build` and `npm start`. Use `npm run dev` for live-backed frontend development. Sign in once with each account you want to provision, then run the matching commands on the server. Further role changes are available in the admin workspace.
 
 ```sh
 npm run setup:account -- admin@example.com admin
@@ -47,7 +49,8 @@ npm run setup:account -- response@example.com response_team "Karachi Central Res
 ## Verify
 
 ```sh
+npm run build
 npm test
 ```
 
-The integration test uses a local PostgreSQL database, synthetic image bytes and a deterministic assessment function. It exercises uploads, grouping, distinct users, permissions, freshness, resolution and history. Hosted Supabase and live Gemini require project credentials. See the [implementation record](brief.md#16-implementation-record) for demo coverage.
+The build checks the Next.js routes. The integration tests use a local PostgreSQL database, synthetic image bytes and a deterministic assessment function. They exercise uploads, grouping, distinct users, permissions, freshness, resolution and history. Hosted Supabase and live Gemini require project credentials. See the [implementation record](brief.md#16-implementation-record) for demo coverage.

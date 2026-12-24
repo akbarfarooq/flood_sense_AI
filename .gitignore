@@ -2,3 +2,4 @@
 .data/
 .npm-cache/
 node_modules/
+.next/

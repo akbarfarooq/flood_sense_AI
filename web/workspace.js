@@ -44,6 +44,7 @@ async function openPhoto(url) {
 export async function loadReports({ showIncident } = {}) {
   const request = ++reportsRequest;
   const element = get('#reports-view');
+  if (!element) return;
   element.innerHTML = `<div class="hero workspace-hero"><div><h1>My reports</h1><p>Track your submitted evidence and its review status.</p></div>
     <button class="button secondary" type="button" data-refresh>${icon('refresh-cw')} Refresh</button></div>
     <div class="surface"><p class="empty">Loading your reports…</p></div>`;
@@ -175,6 +176,7 @@ export async function loadWorkspace() {
   const request = ++intent;
   const admin = state.actor?.role === 'admin';
   const element = get('#workspace-view');
+  if (!element) return;
   const mode = admin ? 'admin' : 'team';
   const title = admin ? 'Admin workspace' : 'Response workspace';
   const summary = admin ? 'Review evidence, manage assignments and verify resolutions.' : 'Review your assignments and document work completed.';
@@ -225,7 +227,7 @@ export async function loadWorkspace() {
     element.querySelector('[data-work-content]').innerHTML = head + content;
     drawIcons();
   } catch (error) {
-    if (request === intent) element.querySelector('[data-work-content]').innerHTML = `<p class="error">${escape(error.message)}</p>`;
+    if (request === intent && state.view === 'workspace') element.querySelector('[data-work-content]').innerHTML = `<p class="error">${escape(error.message)}</p>`;
   }
 }
 
@@ -286,22 +288,26 @@ async function runAction(action, id) {
   }
 }
 
-get('#workspace-view').addEventListener('click', async event => {
-  const target = event.target.closest('button');
-  if (!target) return;
-  if (target.dataset.photo) return openPhoto(target.dataset.photo);
-  if (target.dataset.tab) {
-    tab = target.dataset.tab;
-    return loadWorkspace();
-  }
-  if (target.dataset.select) {
-    selected = target.dataset.select;
-    return loadWorkspace();
-  }
-  if (target.dataset.action) {
-    target.disabled = true;
-    try { await runAction(target.dataset.action, target.dataset.id); }
-    catch (error) { toast(error.message); }
-    finally { target.disabled = false; }
-  }
-});
+export function bindWorkspace(element) {
+  const listeners = new AbortController();
+  element.addEventListener('click', async event => {
+    const target = event.target.closest('button');
+    if (!target) return;
+    if (target.dataset.photo) return openPhoto(target.dataset.photo);
+    if (target.dataset.tab) {
+      tab = target.dataset.tab;
+      return loadWorkspace();
+    }
+    if (target.dataset.select) {
+      selected = target.dataset.select;
+      return loadWorkspace();
+    }
+    if (target.dataset.action) {
+      target.disabled = true;
+      try { await runAction(target.dataset.action, target.dataset.id); }
+      catch (error) { toast(error.message); }
+      finally { target.disabled = false; }
+    }
+  }, { signal: listeners.signal });
+  return () => listeners.abort();
+}
