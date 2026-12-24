@@ -833,27 +833,29 @@ If behind schedule, prioritize one complete working journey over multiple unfini
 
 ## 14. Demo acceptance checklist
 
-- [ ] Citizen can sign in.
-- [ ] Citizen can capture and submit a road photo.
-- [ ] Report stores GPS, accuracy, and server timestamp.
-- [ ] AI result is stored and uncertainty is handled.
-- [ ] First accepted reporter sees `Unverified — 1 report`.
-- [ ] A second distinct accepted reporter changes the label to `Community-confirmed — 2 reports`.
-- [ ] A third distinct accepted reporter updates the count to `3 reports`.
-- [ ] Repeated submissions by one person do not inflate the distinct-person count.
-- [ ] Reports for the same incident are grouped without deleting evidence.
-- [ ] Separate nearby roads are not blindly merged.
-- [ ] Incident appears on the map with status and freshness.
-- [ ] Admin can assign the incident to a response team.
-- [ ] Team can mark work in progress.
-- [ ] Team can submit an after-repair photo with location.
-- [ ] AI checks the after-photo and uncertain cases go to review.
-- [ ] Admin can approve or reject resolution evidence.
-- [ ] Approved incident becomes resolved and disappears from the active hazard layer.
-- [ ] Resolved incident remains available in history.
-- [ ] Stale is never presented as resolved or safe.
-- [ ] Unauthorized users cannot access admin/team actions.
-- [ ] Important actions appear in audit history.
+Checked against the local demo with simulated camera, GPS, and AI responses. See the implementation record for hosted verification.
+
+- [x] Citizen can sign in.
+- [x] Citizen can capture and submit a road photo.
+- [x] Report stores GPS, accuracy, and server timestamp.
+- [x] AI result is stored and uncertainty is handled.
+- [x] First accepted reporter sees `Unverified — 1 report`.
+- [x] A second distinct accepted reporter changes the label to `Community-confirmed — 2 reports`.
+- [x] A third distinct accepted reporter updates the count to `3 reports`.
+- [x] Repeated submissions by one person do not inflate the distinct-person count.
+- [x] Reports for the same incident are grouped without deleting evidence.
+- [x] Separate nearby roads are not blindly merged.
+- [x] Incident appears on the map with status and freshness.
+- [x] Admin can assign the incident to a response team.
+- [x] Team can mark work in progress.
+- [x] Team can submit an after-repair photo with location.
+- [x] AI checks the after-photo and uncertain cases go to review.
+- [x] Admin can approve or reject resolution evidence.
+- [x] Approved incident becomes resolved and disappears from the active hazard layer.
+- [x] Resolved incident remains available in history.
+- [x] Stale is never presented as resolved or safe.
+- [x] Unauthorized users cannot access admin/team actions.
+- [x] Important actions appear in audit history.
 
 ---
 
@@ -872,3 +874,25 @@ The MVP demonstrates value if a judge can observe this complete sequence:
 9. The full report and resolution history remains available.
 
 **Final product definition:** FloodSense AI is not only a flood-reporting map. It is a community-evidence and response-tracking workflow that makes reported road hazards easier to discover, organize, respond to, and verify.
+
+---
+
+## 16. Implementation record
+
+The MVP uses an Express API with JavaScript, a responsive browser interface, Leaflet, and PostgreSQL. The hosted configuration uses Supabase Auth, PostgreSQL, and private Storage. The local demo uses embedded PostgreSQL and local photo storage, with illustrative map incidents and separate citizen, response-team, and admin accounts.
+
+| Brief area | Implemented behavior |
+|---|---|
+| Citizen reporting | Camera capture, preview and retake, submission-time GPS, file validation, progress and idempotent retry, and a personal report view. |
+| Image assessment | Background Gemini assessment with persisted structured results, retry, and moderation when an image is uncertain or an assessment fails. |
+| Grouping and corroboration | Road and direction-aware proximity grouping, ambiguous-location review, report moves and incident merges, and a distinct accepted reporter count for the incident episode. |
+| Map and freshness | Karachi map, GeoJSON incidents, search and filters, image and evidence details, periodic freshness updates, and separate stale and resolved views. |
+| Response workflow | Team-scoped incident access, assignment acceptance, work progress, and after-repair photo, GPS and note submission. |
+| Admin review | Report moderation, grouping correction, account roles, team assignment, proof approval and rejection, incident reopening and status and audit history. |
+
+### Verification
+
+- The local API integration test covers distinct reporter counts, upload validation and retry, nearby parallel roads, ambiguous or imprecise GPS, preserved reports during an assessment outage, unauthorized access, freshness, after-photo review, resolution history, and a new episode after reopening.
+- A Chrome walkthrough with simulated camera and GPS exercised capture and retake, submission, report moderation, assignment, after-repair capture, admin approval, and the resolved map layer. Desktop and mobile map layouts were checked.
+- The live Supabase and Gemini integrations require project credentials for verification.
+- See [setup and demo instructions](README.MD) for account provisioning and the complete local walkthrough.

@@ -1,0 +1,23 @@
+{
+  "name": "floodsense-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "demo": "node --env-file-if-exists=.env server/index.js --demo",
+    "test": "node test/workflow.test.js",
+    "setup:account": "node --env-file-if-exists=.env server/provision.js"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.16",
+    "@supabase/supabase-js": "^2.121.0",
+    "express": "^5.3.0",
+    "leaflet": "1.9",
+    "lucide": "^0.563.0",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1",
+    "sharp": "^0.34.5"
+  }
+}

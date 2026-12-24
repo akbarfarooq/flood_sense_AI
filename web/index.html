@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="Community reports of road waterlogging in Karachi.">
+  <title>FloodSense AI · Karachi flood map</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/vendor/leaflet/leaflet.js"></script>
+  <script defer src="/vendor/lucide.js"></script>
+  <script defer src="/vendor/supabase.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="header-inner">
+      <a class="brand" href="#map" aria-label="FloodSense AI home">
+        <span class="brand-icon"><i data-lucide="waves"></i></span><span>FloodSense<span class="brand-ai"> AI</span></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#map" data-nav="map"><i data-lucide="map"></i> Flood map</a>
+        <a href="#reports" data-nav="reports"><i data-lucide="clipboard-list"></i> My reports</a>
+        <a href="#workspace" data-nav="workspace" hidden><i data-lucide="layout-dashboard"></i> Workspace</a>
+      </nav>
+      <div class="header-actions">
+        <button class="button secondary" type="button" id="account-button"><i data-lucide="log-in"></i><span>Sign in</span></button>
+        <button class="button primary" type="button" id="report-button"><i data-lucide="plus"></i><span>Report flooding</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section id="map-view" aria-labelledby="map-title">
+      <div class="hero">
+        <div>
+          <div class="location-label"><i data-lucide="map-pin"></i> KARACHI, PAKISTAN</div>
+          <h1 id="map-title">Karachi flood map</h1>
+          <p>Community reports of waterlogged roads and the latest response status.</p>
+        </div>
+        <div class="mode-pill" id="data-mode" hidden><span></span> Demo data</div>
+      </div>
+
+      <div class="stats" aria-label="Incident overview">
+        <div class="stat">
+          <div class="stat-icon orange"><i data-lucide="waves"></i></div>
+          <div><div class="stat-label">Active incidents</div><strong id="total-active">–</strong></div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon green"><i data-lucide="users-round"></i></div>
+          <div><div class="stat-label">Community-confirmed</div><strong id="total-confirmed">–</strong></div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon sand"><i data-lucide="clock-3"></i></div>
+          <div><div class="stat-label">Aging evidence</div><strong id="total-older">–</strong></div>
+        </div>
+      </div>
+
+      <div class="map-panel">
+        <aside class="incident-panel" aria-label="Incident list">
+          <div class="panel-header">
+            <div class="panel-title"><h2>Road incidents</h2><span class="count-pill" id="shown-count" aria-label="Visible incidents">0</span></div>
+            <label class="search"><i data-lucide="search"></i><input id="search" type="search" placeholder="Search road or area" aria-label="Search road or area"></label>
+            <div class="tabs" id="map-tabs" aria-label="Incident layer">
+              <button type="button" data-layer="active" aria-pressed="true">Active</button>
+              <button type="button" data-layer="older" aria-pressed="false">Older</button>
+              <button type="button" data-layer="resolved" aria-pressed="false">Resolved</button>
+            </div>
+          </div>
+          <div class="incident-list" id="incident-list" aria-live="polite"><p class="empty">Loading incidents…</p></div>
+          <div class="panel-foot"><i data-lucide="info"></i><p>Conditions change quickly. Roads without recent reports may still be waterlogged.</p></div>
+        </aside>
+        <div class="map-wrap">
+          <div id="map" aria-label="Interactive map of road incidents"></div>
+          <div class="map-tools">
+            <label class="map-select"><i data-lucide="sliders-horizontal"></i><select id="severity" aria-label="Filter by visual severity">
+              <option value="">All severities</option><option value="severe">Severe</option><option value="moderate">Moderate</option><option value="low">Low</option><option value="unknown">Unknown</option>
+            </select></label>
+            <label class="map-select"><i data-lucide="clock-3"></i><select id="time-filter" aria-label="Filter by latest evidence time">
+              <option value="">Any time</option><option value="60">Past hour</option><option value="360">Past 6 hours</option><option value="1440">Past day</option>
+            </select></label>
+          </div>
+          <button class="map-reset" id="map-reset" type="button" aria-label="Reset to Karachi map view" title="Reset map view"><i data-lucide="locate-fixed"></i></button>
+          <section class="map-key" aria-label="Visual severity legend">
+            <strong>Visual severity</strong>
+            <div><span><b class="dot severe"></b>Severe</span><span><b class="dot moderate"></b>Moderate</span><span><b class="dot low"></b>Low</span><span><b class="dot unknown"></b>Unknown</span></div>
+          </section>
+          <section class="map-detail" id="map-detail" aria-label="Selected incident" hidden></section>
+        </div>
+      </div>
+      <div class="map-footer"><span><i data-lucide="camera"></i> Severity is estimated from photos.</span><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map issue <i data-lucide="arrow-up-right"></i></a></div>
+    </section>
+    <section id="reports-view" hidden></section>
+    <section id="workspace-view" hidden></section>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
